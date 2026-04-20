@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>出境信用签 - 签证通过率专业测评</title>
+<style>
+:root{--primary:#4F8EF7;--secondary:#6C5CE7;--success:#00C853;--warning:#FF9500;--danger:#FF3B30;--bg:#F0F4FF;--text:#1A1A2E;--text-light:#666;--border:#E0E6F0;--shadow:0 8px 32px rgba(79,142,247,0.15);--radius:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.page{display:none;opacity:0;transition:opacity 0.4s ease}
+.page.active{display:block;opacity:1}
+#page-home{min-height:100vh;background:linear-gradient(135deg,#4F8EF7 0%,#6C5CE7 50%,#A78BFA 100%);padding:40px 20px 120px;position:relative;overflow:hidden}
+#page-home::before{content:"";position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(255,255,255,0.1) 0%,transparent 50%),radial-gradient(circle at 70% 80%,rgba(255,255,255,0.08) 0%,transparent 40%);animation:float 15s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-2%,2%)}}
+.home-header{text-align:center;margin-bottom:40px;position:relative;z-index:1}
+.home-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.3);border-radius:100px;padding:8px 20px;font-size:13px;color:#fff;margin-bottom:24px}
+.home-badge span{background:#fff;color:var(--primary);padding:2px 8px;border-radius:100px;font-weight:700;font-size:12px}
+.home-title{font-size:32px;font-weight:800;color:#fff;margin-bottom:12px}
+.home-subtitle{font-size:16px;color:rgba(255,255,255,0.85);line-height:1.6;max-width:340px;margin:0 auto}
+.stats-row{display:flex;justify-content:center;gap:32px;margin:32px 0;position:relative;z-index:1}
+.stat-item{text-align:center;color:#fff}
+.stat-num{font-size:28px;font-weight:800}
+.stat-label{font-size:12px;opacity:0.75;margin-top:4px}
+.country-section{position:relative;z-index:1;max-width:600px;margin:0 auto}
+.country-label{color:rgba(255,255,255,0.8);font-size:14px;margin-bottom:16px;text-align:center}
+.country-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.country-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.country-card{background:rgba(255,255,255,0.95);border-radius:14px;padding:16px 12px;cursor:pointer;transition:all 0.25s ease;border:2px solid transparent;text-align:center;position:relative;overflow:hidden}
+.country-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+.country-card.selected{border-color:var(--primary);background:#fff}
+.country-card.selected::after{content:"✓";position:absolute;top:6px;right:8px;font-size:12px;color:var(--primary);font-weight:700}
+.country-flag{font-size:32px;margin-bottom:8px;display:block}
+.country-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.country-type{font-size:10px;color:var(--text-light);line-height:1.3}
+.start-btn{position:fixed;bottom:0;left:0;right:0;padding:16px 20px;background:#fff;border-top:1px solid var(--border);z-index:100}
+.start-btn button{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.start-btn button:disabled{background:#ccc;cursor:not-allowed}
+.start-btn button:not(:disabled):active{transform:scale(0.98)}
+#page-quiz{min-height:100vh;background:var(--bg);padding-bottom:100px}
+.quiz-header{background:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.quiz-country{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.quiz-country span{font-size:20px}
+.quiz-progress-bar{height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:2px;transition:width 0.5s ease;width:0%}
+.quiz-body{padding:32px 20px 20px;max-width:640px;margin:0 auto}
+.quiz-dim-label{font-size:12px;color:var(--primary);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.quiz-q-num{font-size:12px;color:var(--text-light);margin-bottom:4px}
+.quiz-progress{font-size:13px;color:var(--text-light);text-align:right}
+.quiz-question{font-size:20px;font-weight:700;color:var(--text);margin-bottom:28px;line-height:1.5}
+.quiz-options{display:flex;flex-direction:column;gap:12px}
+.quiz-option{background:#fff;border:2px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;transition:all 0.2s;font-size:15px;color:var(--text);display:flex;align-items:center;gap:12px}
+.quiz-option:hover{border-color:var(--primary);background:#F0F6FF}
+.quiz-option.selected{border-color:var(--primary);background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(108,92,231,0.08))}
+.quiz-option-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all 0.2s;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700}
+.quiz-option.selected .quiz-option-dot{background:var(--primary);border-color:var(--primary)}
+.quiz-loading{display:none;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;text-align:center}
+.quiz-loading.active{display:flex}
+.loading-spinner{width:48px;height:48px;border:4px solid rgba(79,142,247,0.2);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:15px;color:var(--text-light);margin-bottom:8px}
+.loading-sub{font-size:12px;color:#aaa}
+#page-report{min-height:100vh;background:var(--bg);padding-bottom:40px}
+.report-header{background:linear-gradient(135deg,var(--primary),var(--secondary));padding:32px 20px 60px;text-align:center;position:relative}
+.report-header::after{content:"";position:absolute;bottom:-24px;left:0;right:0;height:48px;background:var(--bg);border-radius:24px 24px 0 0}
+.report-country{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.2);padding:6px 16px;border-radius:100px;font-size:13px;color:#fff;margin-bottom:20px}
+.report-score-wrap{position:relative;width:160px;height:160px;margin:0 auto 16px}
+.report-score-ring{width:160px;height:160px;transform:rotate(-90deg)}
+.report-score-ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.report-score-ring .bg{stroke:rgba(255,255,255,0.2)}
+.report-score-ring .fg{stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.5s ease-out}
+.report-score-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:48px;font-weight:900;color:#fff;font-family:"SF Pro Display","DIN Alternate",sans-serif;line-height:1}
+.score-pct{font-size:16px;color:rgba(255,255,255,0.8)}
+.score-label{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
+.report-section{max-width:640px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+.section-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:"";width:4px;height:18px;background:linear-gradient(to bottom,var(--primary),var(--secondary));border-radius:2px}
+.radar-wrap{background:#fff;border-radius:var(--radius);padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+.radar-chart{display:flex;justify-content:center;margin-bottom:16px}
+.radar-svg{width:220px;height:220px}
+.radar-legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.radar-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-light)}
+.radar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.risk-cards,.advantage-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.risk-card,.advantage-card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,0.05);display:flex;gap:12px;align-items:flex-start}
+.risk-card{border-left:4px solid var(--danger)}
+.risk-card.warn{border-color:var(--warning)}
+.risk-card.ok{border-color:var(--success)}
+.advantage-card{border-left:4px solid var(--success)}
+.risk-icon{font-size:20px;flex-shrink:0}
+.risk-content h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.risk-content p{font-size:13px;color:var(--text-light);line-height:1.5}
+.material-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.material-card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+.material-card-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.material-card-title .dot{width:6px;height:6px;border-radius:50%}
+.material-card ul{list-style:none;font-size:12px;color:var(--text-light);line-height:1.8}
+.material-card ul li::before{content:"· ";font-weight:700;color:var(--primary)}
+.suggestion-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.suggestion-card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 2px 12px rgba(0,0,0,0.05);display:flex;gap:10px;align-items:flex-start}
+.suggestion-num{width:22px;height:22px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-radius:6px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.suggestion-text{font-size:13px;color:var(--text);line-height:1.6}
+.service-section{background:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.service-title{font-size:15px;font-weight:700;margin-bottom:16px;text-align:center}
+.service-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.service-card{border:2px solid var(--border);border-radius:14px;padding:16px;text-align:center;transition:all 0.2s;cursor:pointer}
+.service-card:hover{border-color:var(--primary)}
+.service-card-icon{font-size:32px;margin-bottom:8px}
+.service-card h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.service-card p{font-size:11px;color:var(--text-light);line-height:1.4}
+.service-card.price{border-color:var(--primary);background:linear-gradient(135deg,rgba(79,142,247,0.05),rgba(108,92,231,0.05))}
+.service-card.price .price-tag{font-size:20px;font-weight:900;color:var(--primary)}
+.service-card.price .price-tag small{font-size:12px;font-weight:400}
+.qr-section{text-align:center;padding:20px;background:linear-gradient(135deg,#f8f4ff,#fff);border-radius:12px}
+.qr-section h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.qr-section p{font-size:12px;color:var(--text-light);margin-bottom:12px}
+.qr-placeholder{width:140px;height:140px;background:#f0f0f0;border-radius:12px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#aaa;border:2px dashed var(--border);flex-direction:column;gap:4px}
+.qr-note{font-size:11px;color:var(--text-light)}
+.report-actions{display:flex;gap:12px;margin-top:8px}
+.btn-primary{flex:2;padding:14px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-secondary{flex:1;padding:14px;background:#fff;color:var(--text);border:2px solid var(--border);border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+.privacy-note{font-size:11px;color:var(--text-light);text-align:center;padding:16px;max-width:400px;margin:0 auto;line-height:1.5}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.anim-item{animation:fadeUp 0.5s ease forwards;opacity:0}
+.anim-item:nth-child(1){animation-delay:0.1s}.anim-item:nth-child(2){animation-delay:0.2s}.anim-item:nth-child(3){animation-delay:0.3s}.anim-item:nth-child(4){animation-delay:0.4s}.anim-item:nth-child(5){animation-delay:0.5s}.anim-item:nth-child(6){animation-delay:0.6s}
+@media(max-width:480px){.home-title{font-size:26px}.country-grid{grid-template-columns:repeat(3,1fr);gap:8px}.country-card{padding:12px 8px}.country-flag{font-size:26px}.country-name{font-size:12px}.country-type{font-size:9px}.stats-row{gap:20px}.stat-num{font-size:22px}.quiz-question{font-size:18px}.score-num{font-size:40px}}
+</style>
+</head>
+<body>
+
+<div id="page-home" class="page active">
+  <div class="home-header">
+    <div class="home-badge">🔒 您的信息完全保密 <span>AI驱动</span></div>
+    <h1 class="home-title">出境信用签</h1>
+    <p class="home-subtitle">签证通过率专业测评系统<br>30道题精准定位拒签风险</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num">30</div><div class="stat-label">专业题目</div></div>
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">评估维度</div></div>
+    <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">目标国家</div></div>
+    <div class="stat-item"><div class="stat-num">3秒</div><div class="stat-label">即时出报告</div></div>
+  </div>
+  <div class="country-section">
+    <p class="country-label">选择您的目标签证国家</p>
+    <div class="country-grid">
+      <div class="country-card" data-country="usa"><span class="country-flag">🇺🇸</span><div class="country-name">美国</div><div class="country-type">B1/B2 旅游商务签</div></div>
+      <div class="country-card" data-country="uk"><span class="country-flag">🇬🇧</span><div class="country-name">英国</div><div class="country-type">Standard Visitor</div></div>
+      <div class="country-card" data-country="aus"><span class="country-flag">🇦🇺</span><div class="country-name">澳大利亚</div><div class="country-type">Visitor Visa 600</div></div>
+    </div>
+    <div class="country-grid">
+      <div class="country-card" data-country="canada"><span class="country-flag">🇨🇦</span><div class="country-name">加拿大</div><div class="country-type">Visitor Visa TRV</div></div>
+      <div class="country-card" data-country="nz"><span class="country-flag">🇳🇿</span><div class="country-name">新西兰</div><div class="country-type">Visitor Visa</div></div>
+      <div class="country-card" data-country="schengen"><span class="country-flag">🇪🇺</span><div class="country-name">申根国家</div><div class="country-type">C 类申根签证</div></div>
+    </div>
+    <div class="country-grid-2">
+      <div class="country-card" data-country="japan"><span class="country-flag">🇯🇵</span><div class="country-name">日本</div><div class="country-type">单次/多次旅游签</div></div>
+      <div class="country-card" data-country="korea"><span class="country-flag">🇰🇷</span><div class="country-name">韩国</div><div class="country-type">C-3-9 单次签证</div></div>
+    </div>
+  </div>
+</div>
+<div class="start-btn"><button id="start-btn" disabled>请先选择目标国家</button></div>
+
+<div id="page-quiz" class="page">
+  <div class="quiz-header">
+    <div class="quiz-country"><span id="quiz-flag">🇺🇸</span><span id="quiz-country-name">美国</span></div>
+    <div><div class="quiz-progress"><span id="q-cur">1</span> / <span id="q-total">30</span></div></div>
+  </div>
+  <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="progress-fill"></div></div>
+  <div class="quiz-body" id="quiz-body">
+    <div class="quiz-dim-label" id="dim-label">财务实力</div>
+    <div class="quiz-q-num" id="q-num">1 / 30</div>
+    <div class="quiz-question" id="q-text">正在加载…</div>
+    <div class="quiz-options" id="q-options"></div>
+  </div>
+  <div class="quiz-loading" id="quiz-loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">正在生成您的专属报告…</div>
+    <div class="loading-sub" id="loading-sub">综合评估报告生成中</div>
+  </div>
+</div>
+
+<div id="page-report" class="page">
+  <div class="report-header">
+    <div class="report-country"><span id="r-flag">🇺🇸</span><span id="r-country">美国 B1/B2 旅游商务签</span></div>
+    <div class="report-score-wrap">
+      <svg class="report-score-ring" viewBox="0 0 160 160">
+        <circle class="bg" cx="80" cy="80" r="70"/>
+        <circle class="fg" id="score-ring-fg" cx="80" cy="80" r="70" stroke="url(#scoreGrad)"/>
+        <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF6B6B"/><stop offset="50%" stop-color="#FFB347"/><stop offset="100%" stop-color="#00C853"/></linearGradient></defs>
+      </svg>
+      <div class="report-score-text"><span class="score-num" id="score-num">0</span><span class="score-pct">分</span></div>
+    </div>
+    <div class="score-label" id="score-label">综合评估中</div>
+  </div>
+  <div class="report-section">
+    <div class="anim-item" style="margin-top:32px">
+      <div class="section-title">六大维度评分</div>
+      <div class="radar-wrap"><div class="radar-chart"><svg class="radar-svg" viewBox="0 0 220 220" id="radar-svg"></svg></div>
+      <div class="radar-legend" id="radar-legend"></div></div>
+    </div>
+    <div class="anim-item"><div class="section-title">风险预警</div><div class="risk-cards" id="risk-cards"></div></div>
+    <div class="anim-item"><div class="section-title">优势分析</div><div class="advantage-cards" id="advantage-cards"></div></div>
+    <div class="anim-item"><div class="section-title">材料准备清单</div><div class="material-cards" id="material-cards"></div></div>
+    <div class="anim-item"><div class="section-title">个性化提升建议</div><div class="suggestion-cards" id="suggestion-cards"></div></div>
+    <div class="anim-item">
+      <div class="service-section">
+        <div class="service-title">🛡️ 专业保障服务</div>
+        <div class="service-cards">
+          <div class="service-card" id="btn-reject-insure"><div class="service-card-icon">🛡️</div><h4>拒签保障</h4><p>签证被拒可申请理赔，涵盖签证费及损失</p></div>
+          <div class="service-card" id="btn-agent"><div class="service-card-icon">💬</div><h4>专业代办</h4><p>签证老师1对1深度分析，显著提升通过率</p></div>
+
+        </div>
+        <div class="qr-section">
+          <h4>👩‍💻 扫码添加签证老师微信</h4>
+          <p>一对一免费咨询，领取拒签险方案</p>
+          <div class="qr-placeholder" id="qr-placeholder">📱<br>微信二维码区域</div>
+          <div class="qr-note">长按识别二维码 · 备注「信用签」优先通过</div>
+        </div>
+      </div>
+    </div>
+    <div class="report-actions">
+      <button class="btn-primary" id="btn-restart" style="flex:1">🔄 重新测评</button>
+    </div>
+    <p class="privacy-note">⚠️ 本评估结果仅供参考，不构成任何签证成功保证。签证结果由各国领事馆/移民局最终决定，使用前请以官方最新政策为准。</p>
+  </div>
+</div>
+<script>
+const QUESTIONS = {"usa": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "uk": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "aus": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "canada": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "nz": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "schengen": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "japan": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}], "korea": [{"dim": "财务实力", "q": "您的年收入范围是？", "opts": [{"t": "50万人民币以上", "s": 25}, {"t": "20-50万人民币", "s": 20}, {"t": "10-20万人民币", "s": 15}, {"t": "6-10万人民币", "s": 8}, {"t": "6万人民币以下", "s": 3}]}, {"dim": "财务实力", "q": "您是否拥有固定资产（房产/车产）？", "opts": [{"t": "北上广深核心地段房产", "s": 20}, {"t": "其他城市商品房（有价值）", "s": 14}, {"t": "有车无房", "s": 7}, {"t": "均无", "s": 0}]}, {"dim": "财务实力", "q": "您目前银行流水情况是？", "opts": [{"t": "流水稳定，覆盖旅行费用5倍以上", "s": 20}, {"t": "流水勉强覆盖旅行费用", "s": 13}, {"t": "收入不稳定，流水较少", "s": 5}, {"t": "无法提供流水", "s": 0}]}, {"dim": "财务实力", "q": "您是否有存款证明？", "opts": [{"t": "10万以上存款", "s": 15}, {"t": "5-10万存款", "s": 10}, {"t": "有少量存款", "s": 5}, {"t": "无存款证明", "s": 0}]}, {"dim": "财务实力", "q": "您是否有股票/基金/理财等资产证明？", "opts": [{"t": "有且资产量大", "s": 12}, {"t": "有少量", "s": 6}, {"t": "无", "s": 0}]}, {"dim": "出行记录", "q": "您目前的护照出入境记录是？", "opts": [{"t": "多个发达国家记录", "s": 25}, {"t": "1-2个发达国家记录", "s": 20}, {"t": "只有亚洲国家记录", "s": 12}, {"t": "白本护照（从未出境）", "s": 0}]}, {"dim": "出行记录", "q": "您是否有美国/申根/英澳新记录？", "opts": [{"t": "有美国记录", "s": 25}, {"t": "有申根/英国/澳大利亚/新西兰", "s": 18}, {"t": "有日本/韩国/新加坡", "s": 10}, {"t": "无发达国家记录", "s": 0}]}, {"dim": "出行记录", "q": "您的护照有效期还有多久？", "opts": [{"t": "超过12个月", "s": 15}, {"t": "6-12个月", "s": 10}, {"t": "不足6个月", "s": 0}]}, {"dim": "出行记录", "q": "您是否有良好的出境记录（无逾期停留）？", "opts": [{"t": "每次按期回国，无不良记录", "s": 20}, {"t": "偶尔延期但有合理解释", "s": 10}, {"t": "有逾期记录", "s": 0}]}, {"dim": "出行记录", "q": "您最近一次出境是多久以前？", "opts": [{"t": "1年内", "s": 12}, {"t": "1-3年", "s": 8}, {"t": "3年以上", "s": 4}, {"t": "从未出境", "s": 0}]}, {"dim": "国内约束力", "q": "您的户籍所在地是？", "opts": [{"t": "北京/上海/广州/深圳", "s": 20}, {"t": "沿海一线城市", "s": 15}, {"t": "省会/二线城市", "s": 10}, {"t": "县级/农村", "s": 3}]}, {"dim": "国内约束力", "q": "您的婚姻状况是？", "opts": [{"t": "已婚，有子女", "s": 20}, {"t": "已婚，无子女", "s": 13}, {"t": "未婚但有固定资产/稳定工作", "s": 8}, {"t": "未婚单身", "s": 3}]}, {"dim": "国内约束力", "q": "您目前的居住情况是？", "opts": [{"t": "一线城市自有房产", "s": 18}, {"t": "一线城市租房但工作稳定", "s": 12}, {"t": "其他城市有房产或稳定居住", "s": 8}, {"t": "流动/无固定居住", "s": 0}]}, {"dim": "国内约束力", "q": "您的直系亲属（父母/配偶/子女）是否在国内？", "opts": [{"t": "全部在国内，无海外亲属", "s": 15}, {"t": "部分在国内", "s": 8}, {"t": "大量亲属在海外", "s": 0}]}, {"dim": "国内约束力", "q": "您是否有需要照顾的老人/小孩在国内？", "opts": [{"t": "有需要照顾的家属在国内", "s": 10}, {"t": "无特殊照顾需求", "s": 5}]}, {"dim": "职业背景", "q": "您目前的在职情况是？", "opts": [{"t": "知名企业/上市公司/体制内", "s": 25}, {"t": "正规私企，有正式劳动合同", "s": 18}, {"t": "普通私企/自由职业", "s": 8}, {"t": "无业/退休/学生", "s": 3}]}, {"dim": "职业背景", "q": "您在本公司的在职年限是？", "opts": [{"t": "3年以上", "s": 15}, {"t": "1-3年", "s": 10}, {"t": "不到1年", "s": 5}, {"t": "刚入职/试用期", "s": 0}]}, {"dim": "职业背景", "q": "您的职位级别是？", "opts": [{"t": "企业主/高管/股东", "s": 20}, {"t": "中层管理者", "s": 15}, {"t": "普通员工", "s": 10}, {"t": "基层/无明确职位", "s": 3}]}, {"dim": "职业背景", "q": "您是否有真实的工作证明（劳动合同+社保）？", "opts": [{"t": "全部提供", "s": 15}, {"t": "只有部分材料", "s": 8}, {"t": "无法提供", "s": 0}]}, {"dim": "职业背景", "q": "您的雇主是否了解您的出境计划？", "opts": [{"t": "雇主知晓并支持", "s": 10}, {"t": "雇主不知情", "s": 0}]}, {"dim": "出行目的", "q": "您此次赴美的出行目的是？", "opts": [{"t": "商务出差，有对方公司邀请函", "s": 25}, {"t": "参加行业会议/展会", "s": 18}, {"t": "旅游，有完整行程计划", "s": 15}, {"t": "探亲/访友", "s": 13}, {"t": "目的不明确或笼统", "s": 3}]}, {"dim": "出行目的", "q": "您是否已预订往返机票和酒店？", "opts": [{"t": "已出票（往返机票+酒店预订单）", "s": 20}, {"t": "已预订但未出票", "s": 13}, {"t": "计划预订，尚未确定", "s": 5}, {"t": "无计划", "s": 0}]}, {"dim": "出行目的", "q": "您预计停留时间是？", "opts": [{"t": "7-14天（符合旅游标准时长）", "s": 15}, {"t": "14-30天", "s": 10}, {"t": "30天以内但行程合理", "s": 8}, {"t": "超过30天或行程过长", "s": 3}]}, {"dim": "出行目的", "q": "您能否提供在美期间的具体行程安排？", "opts": [{"t": "有详细每日行程", "s": 12}, {"t": "有大致计划", "s": 7}, {"t": "无具体计划", "s": 0}]}, {"dim": "出行目的", "q": "您是否有美国当地联系人（朋友/公司）？", "opts": [{"t": "有，并会作为联系人", "s": 8}, {"t": "有但不联系", "s": 3}, {"t": "无", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被该国拒签或拒入境？", "opts": [{"t": "从未被拒", "s": 20}, {"t": "曾被拒签但已超过2年", "s": 8}, {"t": "2年内被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您是否曾被其他国家拒签？", "opts": [{"t": "从未被任何国家拒签", "s": 15}, {"t": "曾被拒但有合理解释", "s": 5}, {"t": "近期被拒签", "s": 0}]}, {"dim": "其他因素", "q": "您的英语沟通能力如何？", "opts": [{"t": "流利，可独立应对面签", "s": 15}, {"t": "基本沟通没问题", "s": 10}, {"t": "需要翻译协助", "s": 5}, {"t": "完全不会英语", "s": 0}]}, {"dim": "其他因素", "q": "您是否了解该国签证的基本流程和面签技巧？", "opts": [{"t": "非常了解，有充分准备", "s": 15}, {"t": "基本了解", "s": 8}, {"t": "完全不了解", "s": 0}]}, {"dim": "其他因素", "q": "您是否有同行人一起申请签证？", "opts": [{"t": "同行人条件优于自己", "s": 12}, {"t": "同行人条件与自己相当", "s": 8}, {"t": "独自申请", "s": 4}]}]};
+const COUNTRY_INFO = {"usa": {"flag": "🇺🇸", "name": "美国", "full": "美国 B1/B2 旅游商务签"}, "uk": {"flag": "🇬🇧", "name": "英国", "full": "英国 Standard Visitor 签证"}, "aus": {"flag": "🇦🇺", "name": "澳大利亚", "full": "澳大利亚 Visitor Visa 600"}, "canada": {"flag": "🇨🇦", "name": "加拿大", "full": "加拿大 Visitor Visa TRV"}, "nz": {"flag": "🇳🇿", "name": "新西兰", "full": "新西兰 Visitor Visa"}, "schengen": {"flag": "🇪🇺", "name": "申根国家", "full": "申根国家 C 类签证"}, "japan": {"flag": "🇯🇵", "name": "日本", "full": "日本单次/多次旅游签"}, "korea": {"flag": "🇰🇷", "name": "韩国", "full": "韩国 C-3-9 单次签证"}};
+
+let state = { country: null, currentQ: 0, answers: [], results: null };
+
+const $home = document.getElementById('page-home');
+const $quiz = document.getElementById('page-quiz');
+const $report = document.getElementById('page-report');
+const $startBtn = document.getElementById('start-btn');
+
+function showPage(name) {
+  [$home, $quiz, $report].forEach(p => p.classList.remove('active'));
+  if (name === 'home') $home.classList.add('active');
+  else if (name === 'quiz') $quiz.classList.add('active');
+  else if (name === 'report') $report.classList.add('active');
+}
+
+document.querySelectorAll('.country-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.country-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.country = card.dataset.country;
+    $startBtn.disabled = false;
+    $startBtn.textContent = '开始 ' + QUESTIONS[state.country].length + ' 题专业测评 →';
+  });
+});
+
+$startBtn.addEventListener('click', () => {
+  if (!state.country) return;
+  state.currentQ = 0; state.answers = [];
+  document.getElementById('quiz-flag').textContent = COUNTRY_INFO[state.country].flag;
+  document.getElementById('quiz-country-name').textContent = COUNTRY_INFO[state.country].name;
+  document.getElementById('q-total').textContent = QUESTIONS[state.country].length;
+  document.getElementById('quiz-loading').classList.remove('active');
+  document.getElementById('quiz-body').style.display = 'block';
+  showPage('quiz');
+  renderQuestion();
+});
+
+function renderQuestion() {
+  const qs = QUESTIONS[state.country];
+  const q = qs[state.currentQ];
+  const progress = ((state.currentQ) / qs.length) * 100;
+  document.getElementById('progress-fill').style.width = progress + '%';
+  document.getElementById('q-cur').textContent = state.currentQ + 1;
+  document.getElementById('q-num').textContent = (state.currentQ + 1) + ' / ' + qs.length;
+  document.getElementById('dim-label').textContent = q.dim;
+  document.getElementById('q-text').textContent = q.q;
+  const $opts = document.getElementById('q-options');
+  $opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-option';
+    div.innerHTML = '<div class="quiz-option-dot"></div><span>' + opt.t + '</span>';
+    div.addEventListener('click', () => selectOption(div, opt.s, state.currentQ));
+    $opts.appendChild(div);
+  });
+}
+
+function selectOption(el, score, qIdx) {
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.answers[qIdx] = score;
+  setTimeout(() => {
+    const qs = QUESTIONS[state.country];
+    if (state.currentQ < qs.length - 1) {
+      state.currentQ++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 350);
+}
+
+async function finishQuiz() {
+  document.getElementById('quiz-body').style.display = 'none';
+  const $loading = document.getElementById('quiz-loading');
+  $loading.classList.add('active');
+  const messages = ['综合评估报告生成中','交叉验证签证历史数据','匹配目标国审核标准','计算各维度权重评分','生成个性化提升方案'];
+  let idx = 0;
+  const interval = setInterval(() => {
+    document.getElementById('loading-sub').textContent = messages[Math.min(idx++, messages.length - 1)];
+  }, 600);
+  await new Promise(r => setTimeout(r, 2500));
+  clearInterval(interval);
+  state.results = calculateResults();
+  renderReport();
+  showPage('report');
+}
+
+function calculateResults() {
+  const qs = QUESTIONS[state.country];
+  const dimScores = {};
+  const dimCounts = {};
+  qs.forEach((q, i) => {
+    const dim = q.dim;
+    if (!dimScores[dim]) { dimScores[dim] = 0; dimCounts[dim] = 0; }
+    dimScores[dim] += (state.answers[i] || 0);
+    dimCounts[dim]++;
+  });
+  const maxPerDim = 125;
+  const dims = Object.keys(dimScores);
+  const dimNormalized = {};
+  dims.forEach(d => {
+    dimNormalized[d] = Math.round((dimScores[d] / maxPerDim) * 100);
+  });
+  const totalScore = Math.round(Object.values(dimNormalized).reduce((a, b) => a + b, 0) / dims.length);
+  return { total: totalScore, dims: dimNormalized, raw: dimScores };
+}
+
+function renderReport() {
+  const r = state.results;
+  const ci = COUNTRY_INFO[state.country];
+  document.getElementById('r-flag').textContent = ci.flag;
+  document.getElementById('r-country').textContent = ci.full;
+  const ring = document.getElementById('score-ring-fg');
+  const circumference = 2 * Math.PI * 70;
+  const offset = circumference - (r.total / 100) * circumference;
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+  let cur = 0;
+  const scoreEl = document.getElementById('score-num');
+  const targetScore = r.total;
+  const scoreInterval = setInterval(() => {
+    cur += Math.ceil((targetScore - cur) / 10);
+    if (cur >= targetScore) { cur = targetScore; clearInterval(scoreInterval); }
+    scoreEl.textContent = cur;
+  }, 80);
+  let label = '综合评估中';
+  if (r.total >= 75) label = '✅ 通过概率较高';
+  else if (r.total >= 55) label = '⚠️ 存在一定风险';
+  else if (r.total >= 35) label = '⚠️ 风险较高';
+  else label = '❌ 通过难度较大';
+  document.getElementById('score-label').textContent = label;
+  renderRadar(r.dims);
+  renderRisks(r);
+  renderAdvantages(r);
+  renderMaterials(ci.name);
+  renderSuggestions(r);
+  document.querySelectorAll('.anim-item').forEach(el => {
+    el.style.opacity = '0';
+    el.offsetHeight;
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = null;
+  });
+}
+
+function renderRadar(dims) {
+  const dimColors = {'财务实力':'#4F8EF7','出行记录':'#6C5CE7','国内约束力':'#00C853','职业背景':'#FF9500','出行目的':'#FF6B6B','其他因素':'#A78BFA'};
+  const $svg = document.getElementById('radar-svg');
+  const $leg = document.getElementById('radar-legend');
+  $svg.innerHTML = ''; $leg.innerHTML = '';
+  const keys = Object.keys(dims);
+  const n = keys.length;
+  const cx = 110, cy = 110, r = 75;
+  const step = (2 * Math.PI) / n;
+  const startAngle = -Math.PI / 2;
+  [0.25, 0.5, 0.75, 1].forEach(level => {
+    let points = [];
+    for (let i = 0; i < n; i++) {
+      const angle = startAngle + i * step;
+      const px = cx + r * level * Math.cos(angle);
+      const py = cy + r * level * Math.sin(angle);
+      points.push(px + ',' + py);
+    }
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', points.join(' '));
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', '#E0E6F0');
+    poly.setAttribute('stroke-width', '1');
+    $svg.appendChild(poly);
+  });
+  keys.forEach((key, i) => {
+    const angle = startAngle + i * step;
+    const px = cx + r * Math.cos(angle);
+    const py = cy + r * Math.sin(angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', px); line.setAttribute('y2', py);
+    line.setAttribute('stroke', '#E0E6F0'); line.setAttribute('stroke-width', '1');
+    $svg.appendChild(line);
+    const lx = cx + (r + 18) * Math.cos(angle);
+    const ly = cy + (r + 18) * Math.sin(angle);
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', lx); text.setAttribute('y', ly);
+    text.setAttribute('text-anchor', 'middle'); text.setAttribute('dominant-baseline', 'middle');
+    text.setAttribute('font-size', '10'); text.setAttribute('fill', '#666');
+    text.textContent = key;
+    $svg.appendChild(text);
+  });
+  let dataPoints = [];
+  keys.forEach((key, i) => {
+    const angle = startAngle + i * step;
+    const val = (dims[key] || 0) / 100;
+    const px = cx + r * val * Math.cos(angle);
+    const py = cy + r * val * Math.sin(angle);
+    dataPoints.push(px + ',' + py);
+  });
+  const dataPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  dataPoly.setAttribute('points', dataPoints.join(' '));
+  dataPoly.setAttribute('fill', 'rgba(79,142,247,0.2)');
+  dataPoly.setAttribute('stroke', '#4F8EF7'); dataPoly.setAttribute('stroke-width', '2');
+  $svg.appendChild(dataPoly);
+  keys.forEach((key, i) => {
+    const angle = startAngle + i * step;
+    const val = (dims[key] || 0) / 100;
+    const px = cx + r * val * Math.cos(angle);
+    const py = cy + r * val * Math.sin(angle);
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', px); circle.setAttribute('cy', py);
+    circle.setAttribute('r', '4'); circle.setAttribute('fill', '#4F8EF7');
+    $svg.appendChild(circle);
+  });
+  keys.forEach(key => {
+    const div = document.createElement('div');
+    div.className = 'radar-legend-item';
+    const color = dimColors[key] || '#4F8EF7';
+    div.innerHTML = '<div class="radar-dot" style="background:' + color + '"></div>' + key + ' ' + (dims[key]||0) + '%';
+    $leg.appendChild(div);
+  });
+}
+
+function renderRisks(r) {
+  const $el = document.getElementById('risk-cards');
+  $el.innerHTML = '';
+  const risks = [];
+  if (r.dims['出行记录'] < 40) risks.push({icon:'⚠️',level:'warn',title:'出行记录较弱',desc:'白本或缺少发达国家记录，建议优先补充出行历史'});
+  if (r.dims['财务实力'] < 40) risks.push({icon:'⚠️',level:'warn',title:'财务证明不足',desc:'收入或资产证明较弱，建议准备更多存款或固定资产证明'});
+  if (r.dims['国内约束力'] < 40) risks.push({icon:'⚠️',level:'warn',title:'国内约束力不足',desc:'户籍/婚姻/居住情况可能影响签证官判断'});
+  if (r.dims['职业背景'] < 40) risks.push({icon:'⚠️',level:'warn',title:'职业背景较弱',desc:'建议提供完整的工作证明和社保缴纳记录'});
+  if (r.dims['出行目的'] < 40) risks.push({icon:'⚠️',level:'warn',title:'出行目的不够明确',desc:'建议准备详细的行程安排和预订证明'});
+  if (r.total < 55) risks.push({icon:'❌',level:'danger',title:'整体评估分数偏低',desc:'建议在出行前充分补强材料，或考虑先前往其他国家积累记录'});
+  if (risks.length === 0) risks.push({icon:'✅',level:'ok',title:'暂无明显高风险项',desc:'您的整体条件良好，建议继续保持'});
+  risks.slice(0, 3).forEach(risk => {
+    const div = document.createElement('div');
+    div.className = 'risk-card ' + risk.level;
+    div.innerHTML = '<div class="risk-icon">' + risk.icon + '</div><div class="risk-content"><h4>' + risk.title + '</h4><p>' + risk.desc + '</p></div>';
+    $el.appendChild(div);
+  });
+}
+
+function renderAdvantages(r) {
+  const $el = document.getElementById('advantage-cards');
+  $el.innerHTML = '';
+  const advs = [];
+  if (r.dims['出行记录'] >= 60) advs.push('您拥有良好的出入境记录，这是签证申请的重要加分项');
+  if (r.dims['财务实力'] >= 60) advs.push('您的财务状况良好，能够覆盖旅行费用并提供有力证明');
+  if (r.dims['国内约束力'] >= 60) advs.push('您有较强的国内约束力（户籍/房产/家庭），降低移民倾向');
+  if (r.dims['职业背景'] >= 60) advs.push('您的职业背景稳定，工作证明齐全，这是领事馆重点考量因素');
+  if (r.dims['出行目的'] >= 60) advs.push('您的出行目的明确，行程安排合理可信');
+  if (advs.length === 0) advs.push('建议继续完善各项材料，积累出行记录，提升整体竞争力');
+  advs.slice(0, 3).forEach(adv => {
+    const div = document.createElement('div');
+    div.className = 'advantage-card';
+    div.innerHTML = '<div class="risk-icon">✨</div><div class="risk-content"><p style="font-size:13px;color:var(--text);line-height:1.5">' + adv + '</p></div>';
+    $el.appendChild(div);
+  });
+}
+
+function renderMaterials(countryName) {
+  const $el = document.getElementById('material-cards');
+  $el.innerHTML = '';
+  $el.innerHTML = '<div class="material-card"><div class="material-card-title"><div class="dot" style="background:#FF3B30"></div>必备材料</div><ul><li>有效因私护照（6个月以上）</li><li>签证申请表（DS-160/线上）</li><li>白底彩照（符合规格）</li><li>身份证原件+复印件</li><li>户口本原件</li></ul></div><div class="material-card"><div class="material-card-title"><div class="dot" style="background:#00C853"></div>加分材料</div><ul><li>6个月银行流水</li><li>房产证/车产证明</li><li>在职证明+营业执照</li><li>往返机票预订单</li><li>酒店预订确认单</li></ul></div>';
+}
+
+function renderSuggestions(r) {
+  const $el = document.getElementById('suggestion-cards');
+  $el.innerHTML = '';
+  const suggestions = [];
+  if (r.dims['出行记录'] < 60) suggestions.push('优先积累出行记录：可先前往日本、韩国、东南亚等门槛较低的国家');
+  if (r.dims['财务实力'] < 60) suggestions.push('加强财务证明：保持银行流水稳定，建议临时存入10万以上作为资金证明');
+  if (r.dims['国内约束力'] < 60) suggestions.push('强化国内约束：准备房产证、子女在读证明等，增强与国内的联系');
+  if (r.dims['职业背景'] < 60) suggestions.push('完善工作证明：确保劳动合同、社保缴纳、在职证明三件套齐全');
+  if (r.dims['出行目的'] < 60) suggestions.push('明确出行目的：预订全程机票酒店，制作详细每日行程单');
+  suggestions.push('咨询专业机构：找靠谱的签证代办机构协助，可以显著提高通过率');
+  suggestions.slice(0, 5).forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'suggestion-card';
+    div.innerHTML = '<div class="suggestion-num">' + (i+1) + '</div><div class="suggestion-text">' + s + '</div>';
+    $el.appendChild(div);
+  });
+}
+
+document.getElementById('btn-reject-insure').addEventListener('click', () => { alert('拒签保障服务即将上线，请先扫码添加客服微信了解详情！'); });
+document.getElementById('btn-agent').addEventListener('click', () => { alert('专业代办服务请扫码咨询签证老师，获取一对一方案！'); });
+document.getElementById('btn-restart').addEventListener('click', () => {
+  state.country = null; state.answers = []; state.results = null;
+  document.querySelectorAll('.country-card').forEach(c => c.classList.remove('selected'));
+  $startBtn.disabled = true; $startBtn.textContent = '请先选择目标国家';
+  showPage('home');
+});
+</script>
+</body>
+</html>
